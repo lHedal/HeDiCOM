@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeDiCOM — Visor de Imágenes Médicas</title>
+    <meta name="description" content="HeDiCOM: visor médico para docencia y revisión clínica de estudios DICOM">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ==================== SPLASH / LOADING ==================== -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">
+                <i class="fas fa-x-ray"></i>
+            </div>
+            <h1>HeDiCOM</h1>
+            <p>Visor de Imágenes Médicas para Docencia</p>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+            <span class="splash-status">Inicializando componentes...</span>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN TOOLBAR ==================== -->
+    <header id="main-toolbar">
+        <div class="toolbar-left">
+            <div class="app-brand">
+                <i class="fas fa-x-ray"></i>
+                <span class="brand-text">He<strong>DiCOM</strong></span>
+            </div>
+            <div class="toolbar-separator"></div>
+
+            <!-- File Operations -->
+            <div class="toolbar-group" data-tooltip="Archivo">
+                <button class="toolbar-btn" id="btn-open-file" data-tooltip="Abrir archivo DICOM (Ctrl+O)">
+                    <i class="fas fa-file-medical"></i>
+                    <span class="btn-label">Abrir</span>
+                </button>
+                <button class="toolbar-btn" id="btn-open-folder" data-tooltip="Abrir carpeta DICOM">
+                    <i class="fas fa-folder-open"></i>
+                    <span class="btn-label">Carpeta</span>
+                </button>
+                <button class="toolbar-btn" id="btn-export" data-tooltip="Exportar imagen (Ctrl+E)">
+                    <i class="fas fa-download"></i>
+                    <span class="btn-label">Exportar</span>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Layout Controls -->
+            <div class="toolbar-group" data-tooltip="Diseño">
+                <button class="toolbar-btn layout-btn active" data-layout="1x1" data-tooltip="Vista única">
+                    <i class="fas fa-square"></i>
+                </button>
+                <button class="toolbar-btn layout-btn" data-layout="1x2" data-tooltip="1×2">
+                    <i class="fas fa-columns"></i>
+                </button>
+                <button class="toolbar-btn layout-btn" data-layout="2x2" data-tooltip="2×2">
+                    <i class="fas fa-th-large"></i>
+                </button>
+                <button class="toolbar-btn layout-btn" data-layout="3x3" data-tooltip="3×3">
+                    <i class="fas fa-th"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Main Tools -->
+            <div class="toolbar-group" data-tooltip="Herramientas">
+                <button class="toolbar-btn tool-btn active" data-tool="Wwwc" data-tooltip="Ventana/Nivel (W)">
+                    <i class="fas fa-adjust"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="Pan" data-tooltip="Desplazar (P)">
+                    <i class="fas fa-hand-paper"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="Zoom" data-tooltip="Zoom (Z)">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="StackScroll" data-tooltip="Scroll de serie (S)">
+                    <i class="fas fa-layer-group"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="Magnify" data-tooltip="Lupa (M)">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Measurement Tools -->
+            <div class="toolbar-group" data-tooltip="Mediciones">
+                <button class="toolbar-btn tool-btn" data-tool="Length" data-tooltip="Distancia (D)">
+                    <i class="fas fa-ruler"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="Angle" data-tooltip="Ángulo (A)">
+                    <i class="fas fa-drafting-compass"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="EllipticalRoi" data-tooltip="ROI Elíptico (E)">
+                    <i class="far fa-circle"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="RectangleRoi" data-tooltip="ROI Rectangular (R)">
+                    <i class="far fa-square"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="FreehandRoi" data-tooltip="ROI Libre (F)">
+                    <i class="fas fa-draw-polygon"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="Probe" data-tooltip="Sonda de píxel">
+                    <i class="fas fa-crosshairs"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Annotation Tools -->
+            <div class="toolbar-group" data-tooltip="Anotaciones">
+                <button class="toolbar-btn tool-btn" data-tool="ArrowAnnotate" data-tooltip="Flecha con texto">
+                    <i class="fas fa-long-arrow-alt-right"></i>
+                </button>
+                <button class="toolbar-btn tool-btn" data-tool="TextMarker" data-tooltip="Marcador de texto">
+                    <i class="fas fa-font"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-clear-annotations" data-tooltip="Limpiar anotaciones">
+                    <i class="fas fa-eraser"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar-right">
+            <!-- Image Manipulation -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="btn-invert" data-tooltip="Invertir (I)">
+                    <i class="fas fa-exchange-alt"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-rotate-left" data-tooltip="Rotar izquierda">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-rotate-right" data-tooltip="Rotar derecha">
+                    <i class="fas fa-redo"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-flip-h" data-tooltip="Voltear horizontal">
+                    <i class="fas fa-arrows-alt-h"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-flip-v" data-tooltip="Voltear vertical">
+                    <i class="fas fa-arrows-alt-v"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-reset" data-tooltip="Restablecer (Backspace)">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Presets -->
+            <div class="toolbar-group">
+                <div class="preset-dropdown">
+                    <button class="toolbar-btn" id="btn-presets" data-tooltip="Presets de ventana">
+                        <i class="fas fa-sliders-h"></i>
+                        <span class="btn-label">Presets</span>
+                        <i class="fas fa-caret-down" style="font-size:10px;margin-left:4px"></i>
+                    </button>
+                    <div class="dropdown-menu" id="presets-menu">
+                        <div class="dropdown-header">CT - Tomografía</div>
+                        <button class="dropdown-item" data-preset="CT-Abdomen">Abdomen (W:400 C:40)</button>
+                        <button class="dropdown-item" data-preset="CT-Pulmon">Pulmón (W:1500 C:-600)</button>
+                        <button class="dropdown-item" data-preset="CT-Hueso">Hueso (W:2500 C:500)</button>
+                        <button class="dropdown-item" data-preset="CT-Cerebro">Cerebro (W:80 C:40)</button>
+                        <button class="dropdown-item" data-preset="CT-Mediastino">Mediastino (W:350 C:50)</button>
+                        <button class="dropdown-item" data-preset="CT-Higado">Hígado (W:150 C:30)</button>
+                        <button class="dropdown-item" data-preset="CT-Tejido-Blando">Tejido Blando (W:375 C:40)</button>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-header">RX - Radiografía</div>
+                        <button class="dropdown-item" data-preset="RX-Torax">Tórax (W:2000 C:-500)</button>
+                        <button class="dropdown-item" data-preset="RX-Hueso">Hueso (W:2500 C:500)</button>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-header">MR - Resonancia</div>
+                        <button class="dropdown-item" data-preset="MR-T1">T1 (W:500 C:250)</button>
+                        <button class="dropdown-item" data-preset="MR-T2">T2 (W:600 C:300)</button>
+                        <button class="dropdown-item" data-preset="MR-FLAIR">FLAIR (W:1400 C:700)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Special Panels -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="btn-pacs" data-tooltip="Conexión PACS/RIS">
+                    <i class="fas fa-database"></i>
+                    <span class="btn-label">PACS</span>
+                </button>
+                <button class="toolbar-btn" id="btn-ai-agent" data-tooltip="Agente IA (Ctrl+Shift+A)">
+                    <i class="fas fa-brain"></i>
+                    <span class="btn-label">IA</span>
+                    <span class="btn-badge" id="ai-badge" style="display:none">!</span>
+                </button>
+                <button class="toolbar-btn" id="btn-metadata" data-tooltip="Metadatos DICOM (Ctrl+M)">
+                    <i class="fas fa-tags"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-settings" data-tooltip="Configuración">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="toolbar-btn" id="btn-fullscreen" data-tooltip="Pantalla completa (F11)">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- 3D Volume -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="btn-3d-volume" data-tooltip="Visualización 3D del volumen">
+                    <i class="fas fa-cube"></i>
+                    <span class="btn-label">3D</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APPLICATION CONTAINER ==================== -->
+    <div id="app-container">
+
+        <!-- ===== LEFT PANEL: Studies & Series ===== -->
+        <aside id="left-panel" class="panel">
+            <div class="panel-header">
+                <span class="panel-title"><i class="fas fa-images"></i> Estudios</span>
+                <button class="panel-toggle-btn" id="btn-toggle-left" data-tooltip="Ocultar panel">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            <div class="panel-content">
+                <!-- Patient Info -->
+                <div class="panel-section" id="patient-info-section">
+                    <div class="section-header">
+                        <i class="fas fa-user-injured"></i>
+                        <span>Paciente</span>
+                    </div>
+                    <div class="section-body" id="patient-info">
+                        <div class="info-placeholder">
+                            <i class="fas fa-file-medical-alt"></i>
+                            <p>Cargue un archivo DICOM para ver la información del paciente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Info -->
+                <div class="panel-section" id="study-info-section">
+                    <div class="section-header">
+                        <i class="fas fa-notes-medical"></i>
+                        <span>Estudio</span>
+                    </div>
+                    <div class="section-body" id="study-info">
+                        <div class="info-placeholder">
+                            <p>Sin estudio cargado</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Series Thumbnails -->
+                <div class="panel-section" id="series-section">
+                    <div class="section-header">
+                        <i class="fas fa-th-list"></i>
+                        <span>Series</span>
+                        <span class="series-count" id="series-count">0</span>
+                    </div>
+                    <div class="section-body">
+                        <div id="series-list" class="series-list">
+                            <div class="info-placeholder">
+                                <i class="fas fa-images"></i>
+                                <p>Sin series disponibles</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Series Frame Navigator -->
+                <div class="panel-section" id="frames-section" style="display:none">
+                    <div class="section-header">
+                        <i class="fas fa-film"></i>
+                        <span>Frames</span>
+                    </div>
+                    <div class="section-body">
+                        <div id="frame-strip" class="frame-strip"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== CENTER: Viewport Area ===== -->
+        <main id="viewport-container">
+            <!-- Drop Zone Overlay -->
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h2>Arrastre archivos DICOM aquí</h2>
+                    <p>o use el botón Abrir para seleccionar archivos</p>
+                    <div class="drop-zone-formats">
+                        <span>.dcm</span>
+                        <span>.dicom</span>
+                        <span>.dic</span>
+                        <span>DICOMDIR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Grid -->
+            <div id="viewport-grid" class="viewport-grid layout-1x1">
+                <div class="viewport-cell active" data-viewport="0">
+                    <div class="viewport-element" id="viewport-0">
+                        <!-- Cornerstone canvas renders here -->
+                    </div>
+                    <!-- Viewport Overlays -->
+                    <div class="viewport-overlay overlay-top-left" data-viewport="0">
+                        <span class="overlay-patient-name"></span>
+                        <span class="overlay-patient-id"></span>
+                    </div>
+                    <div class="viewport-overlay overlay-top-right" data-viewport="0">
+                        <span class="overlay-institution"></span>
+                        <span class="overlay-date"></span>
+                    </div>
+                    <div class="viewport-overlay overlay-bottom-left" data-viewport="0">
+                        <span class="overlay-ww"></span>
+                        <span class="overlay-wc"></span>
+                        <span class="overlay-zoom"></span>
+                    </div>
+                    <div class="viewport-overlay overlay-bottom-right" data-viewport="0">
+                        <span class="overlay-image-size"></span>
+                        <span class="overlay-slice-info"></span>
+                        <span class="overlay-modality"></span>
+                    </div>
+                    <!-- Orientation Markers -->
+                    <div class="orientation-marker marker-top" data-viewport="0">S</div>
+                    <div class="orientation-marker marker-bottom" data-viewport="0">I</div>
+                    <div class="orientation-marker marker-left" data-viewport="0">R</div>
+                    <div class="orientation-marker marker-right" data-viewport="0">L</div>
+                </div>
+            </div>
+
+            <!-- Cine Controls -->
+            <div id="cine-controls" class="cine-controls" style="display:none">
+                <button class="cine-btn" id="cine-first" data-tooltip="Primera imagen">
+                    <i class="fas fa-step-backward"></i>
+                </button>
+                <button class="cine-btn" id="cine-prev" data-tooltip="Imagen anterior">
+                    <i class="fas fa-backward"></i>
+                </button>
+                <button class="cine-btn" id="cine-play" data-tooltip="Reproducir/Pausar">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button class="cine-btn" id="cine-next" data-tooltip="Imagen siguiente">
+                    <i class="fas fa-forward"></i>
+                </button>
+                <button class="cine-btn" id="cine-last" data-tooltip="Última imagen">
+                    <i class="fas fa-step-forward"></i>
+                </button>
+                <div class="cine-slider-container">
+                    <input type="range" id="cine-slider" class="cine-slider" min="0" max="0" value="0">
+                    <span id="cine-position" class="cine-position">0/0</span>
+                </div>
+                <div class="cine-speed">
+                    <label>FPS:</label>
+                    <input type="number" id="cine-fps" value="15" min="1" max="60" class="cine-fps-input">
+                </div>
+            </div>
+        </main>
+
+        <!-- ===== RIGHT PANEL: Tools & AI ===== -->
+        <aside id="right-panel" class="panel">
+            <div class="panel-header">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-tab="tools-tab">
+                        <i class="fas fa-tools"></i> Herramientas
+                    </button>
+                    <button class="panel-tab" data-tab="measurements-tab">
+                        <i class="fas fa-ruler-combined"></i> Medidas
+                    </button>
+                    <button class="panel-tab" data-tab="segmentation-tab" id="seg-tab-btn">
+                        <i class="fas fa-draw-polygon"></i> Segmentación
+                    </button>
+                </div>
+                <button class="panel-toggle-btn" id="btn-toggle-right" data-tooltip="Ocultar panel">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="panel-content">
+                <!-- Tools Tab -->
+                <div class="tab-content active" id="tools-tab">
+                    <!-- Window/Level Manual -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-adjust"></i>
+                            <span>Ventana / Nivel</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="wl-controls">
+                                <div class="wl-control">
+                                    <label>Ancho (WW):</label>
+                                    <input type="number" id="input-ww" value="400" class="wl-input">
+                                </div>
+                                <div class="wl-control">
+                                    <label>Centro (WC):</label>
+                                    <input type="number" id="input-wc" value="40" class="wl-input">
+                                </div>
+                                <button class="btn-small" id="btn-apply-wl">Aplicar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zoom Control -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-search-plus"></i>
+                            <span>Zoom</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="zoom-controls">
+                                <input type="range" id="zoom-slider" min="10" max="1000" value="100" class="zoom-slider">
+                                <span id="zoom-value" class="zoom-value">100%</span>
+                            </div>
+                            <div class="zoom-presets">
+                                <button class="btn-tiny" data-zoom="fit">Ajustar</button>
+                                <button class="btn-tiny" data-zoom="50">50%</button>
+                                <button class="btn-tiny" data-zoom="100">100%</button>
+                                <button class="btn-tiny" data-zoom="200">200%</button>
+                                <button class="btn-tiny" data-zoom="400">400%</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Adjustments -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-palette"></i>
+                            <span>Ajustes de Imagen</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="color-map-selector">
+                                <label>Mapa de Color:</label>
+                                <select id="colormap-select" class="select-input">
+                                    <option value="">Escala de Grises</option>
+                                    <option value="hotIron">Hot Iron</option>
+                                    <option value="pet">PET</option>
+                                    <option value="hotMetalBlue">Hot Metal Blue</option>
+                                    <option value="pet20Step">PET 20 Step</option>
+                                    <option value="bone">Bone</option>
+                                    <option value="perfusion">Perfusion</option>
+                                </select>
+                            </div>
+                            <div class="sharpen-control">
+                                <label>Nitidez:</label>
+                                <input type="range" id="sharpen-slider" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Measurements Tab -->
+                <div class="tab-content" id="measurements-tab">
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-ruler-combined"></i>
+                            <span>Mediciones</span>
+                            <button class="btn-icon" id="btn-clear-measurements" data-tooltip="Limpiar todo">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <div class="section-body">
+                            <div id="measurements-list" class="measurements-list">
+                                <div class="info-placeholder">
+                                    <i class="fas fa-ruler"></i>
+                                    <p>Sin mediciones. Use las herramientas de medición para agregar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-comment-medical"></i>
+                            <span>Anotaciones</span>
+                        </div>
+                        <div class="section-body">
+                            <div id="annotations-list" class="annotations-list">
+                                <div class="info-placeholder">
+                                    <i class="fas fa-sticky-note"></i>
+                                    <p>Sin anotaciones.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="measurements-actions">
+                        <button class="btn-primary" id="btn-export-measurements">
+                            <i class="fas fa-file-export"></i> Exportar Mediciones
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Segmentation Tab — Professional FreeSurfer-style -->
+                <div class="tab-content" id="segmentation-tab">
+
+                    <!-- Template Selector -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Plantilla Anatómica</span>
+                        </div>
+                        <div class="section-body">
+                            <select id="seg-template-select" class="seg-template-select">
+                                <!-- populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Segmentation Tools -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-draw-polygon"></i>
+                            <span>Herramientas</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="seg-toolbar">
+                                <button class="seg-tool-btn" data-seg-tool="brush" title="Pincel (B)">
+                                    <i class="fas fa-paint-brush"></i>
+                                    <span class="seg-tool-label">Pincel</span>
+                                </button>
+                                <button class="seg-tool-btn" data-seg-tool="eraser" title="Borrador (E)">
+                                    <i class="fas fa-eraser"></i>
+                                    <span class="seg-tool-label">Borrar</span>
+                                </button>
+                                <button class="seg-tool-btn" data-seg-tool="fill" title="Rellenar (F)">
+                                    <i class="fas fa-fill-drip"></i>
+                                    <span class="seg-tool-label">Rellenar</span>
+                                </button>
+                                <button class="seg-tool-btn" data-seg-tool="threshold" title="Umbral (T)">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span class="seg-tool-label">Umbral</span>
+                                </button>
+                                <button class="seg-tool-btn" data-seg-tool="regionGrow" title="Crecer Región (G)">
+                                    <i class="fas fa-expand-arrows-alt"></i>
+                                    <span class="seg-tool-label">Región</span>
+                                </button>
+                                <button class="seg-tool-btn" data-seg-tool="smartEdge" title="Borde Inteligente (S)">
+                                    <i class="fas fa-vector-square"></i>
+                                    <span class="seg-tool-label">Borde</span>
+                                </button>
+                            </div>
+
+                            <!-- Brush Controls -->
+                            <div id="seg-brush-controls" class="seg-sub-controls" style="display:none">
+                                <label>Tamaño: <span id="seg-brush-value">12px</span></label>
+                                <input type="range" id="seg-brush-size" min="1" max="80" value="12" class="seg-slider">
+                            </div>
+
+                            <!-- Threshold Controls -->
+                            <div id="seg-threshold-controls" class="seg-sub-controls" style="display:none">
+                                <div class="seg-threshold-row">
+                                    <label>Mín:</label>
+                                    <input type="number" id="seg-threshold-min" value="100" class="seg-input">
+                                    <label>Máx:</label>
+                                    <input type="number" id="seg-threshold-max" value="255" class="seg-input">
+                                </div>
+                                <button class="btn-small" id="seg-threshold-apply">Aplicar Umbral</button>
+                            </div>
+
+                            <!-- Region Grow Controls -->
+                            <div id="seg-grow-controls" class="seg-sub-controls" style="display:none">
+                                <label>Tolerancia:</label>
+                                <input type="range" id="seg-grow-tolerance" min="1" max="150" value="30" class="seg-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Labels — FreeSurfer-style numbered list -->
+                    <div class="panel-section seg-labels-section">
+                        <div class="section-header">
+                            <i class="fas fa-tags"></i>
+                            <span>Etiquetas <span class="seg-count-badge" id="seg-label-count">25</span></span>
+                            <div class="section-header-actions">
+                                <button class="btn-icon-tiny" id="seg-show-all" title="Mostrar todas">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-icon-tiny" id="seg-hide-all" title="Ocultar todas">
+                                    <i class="fas fa-eye-slash"></i>
+                                </button>
+                                <button class="btn-icon-tiny" id="seg-add-label" title="Agregar etiqueta">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <button class="btn-icon-tiny" id="seg-remove-label" title="Eliminar activa">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="section-body seg-labels-body">
+                            <input type="text" id="seg-label-search" class="seg-label-search" placeholder="Buscar etiqueta...">
+                            <div id="seg-labels-list" class="seg-labels-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Opacity -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-adjust"></i>
+                            <span>Opacidad: <span id="seg-opacity-value">55%</span></span>
+                        </div>
+                        <div class="section-body">
+                            <input type="range" id="seg-opacity" min="0" max="100" value="55" class="seg-slider">
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Estadísticas</span>
+                        </div>
+                        <div class="section-body">
+                            <div id="seg-stats" class="seg-stats"><span class="text-muted">Sin segmentación</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="panel-section">
+                        <div class="section-body seg-actions">
+                            <div class="seg-actions-row">
+                                <button class="btn-small" id="seg-undo" title="Deshacer (Ctrl+Z)" disabled><i class="fas fa-undo"></i></button>
+                                <button class="btn-small" id="seg-redo" title="Rehacer (Ctrl+Y)" disabled><i class="fas fa-redo"></i></button>
+                                <button class="btn-small" id="seg-clear-label" title="Borrar etiqueta activa"><i class="fas fa-minus-circle"></i></button>
+                                <button class="btn-small" id="seg-clear" title="Borrar toda la segmentación"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <button class="btn-primary seg-action-btn" id="seg-ai-auto">
+                                <i class="fas fa-magic"></i> Segmentación IA Automática
+                            </button>
+                            <div class="seg-export-row">
+                                <button class="btn-small" id="seg-export-mask"><i class="fas fa-image"></i> Exportar PNG</button>
+                                <button class="btn-small" id="seg-export-dicom"><i class="fas fa-file-medical"></i> DICOM SEG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== AI AGENT PANEL (Slide-in) ===== -->
+        <aside id="ai-panel" class="ai-panel">
+            <div class="ai-panel-header">
+                <div class="ai-panel-title">
+                    <i class="fas fa-brain"></i>
+                    <span>Agente IA — Radiología</span>
+                    <span class="ai-model-badge" id="ai-model-name">Demo Mode</span>
+                </div>
+                <div class="ai-panel-actions">
+                    <button class="ai-btn" id="ai-settings-btn" data-tooltip="Configuración IA">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="ai-btn" id="ai-close-btn" data-tooltip="Cerrar panel IA">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ai-panel-body">
+                <!-- AI Status -->
+                <div class="ai-status" id="ai-status">
+                    <div class="ai-status-indicator online"></div>
+                    <span>Agente IA activo — Modo demo</span>
+                </div>
+
+                <!-- AI Analysis Results -->
+                <div class="ai-analysis-section" id="ai-analysis-section" style="display:none">
+                    <div class="ai-section-header">
+                        <i class="fas fa-microscope"></i>
+                        <span>Análisis Automático</span>
+                        <button class="btn-tiny" id="ai-reanalyze-btn">
+                            <i class="fas fa-redo"></i> Re-analizar
+                        </button>
+                    </div>
+
+                    <!-- Findings Summary -->
+                    <div class="ai-findings-summary" id="ai-findings-summary">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Detailed Findings -->
+                    <div class="ai-findings-list" id="ai-findings-list">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Heatmap Controls -->
+                    <div class="ai-heatmap-controls">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="ai-heatmap-toggle" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Mapa de calor</span>
+                        </label>
+                        <div class="heatmap-opacity-control">
+                            <label>Opacidad:</label>
+                            <input type="range" id="ai-heatmap-opacity" min="0" max="100" value="40">
+                            <span id="ai-heatmap-opacity-value">40%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Chat Interface -->
+                <div class="ai-chat-section">
+                    <div class="ai-section-header">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat con Agente IA</span>
+                    </div>
+                    <div class="ai-chat-messages" id="ai-chat-messages">
+                        <div class="ai-message agent">
+                            <div class="ai-message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="ai-message-content">
+                                <p>Hola. Soy el agente de IA para análisis radiológico. Puedo:</p>
+                                <ul>
+                                    <li>Analizar imágenes de radiografía de tórax</li>
+                                    <li>Detectar hallazgos patológicos</li>
+                                    <li>Generar reportes estructurados</li>
+                                    <li>Responder preguntas sobre los hallazgos</li>
+                                </ul>
+                                <p>Cargue una imagen DICOM para comenzar el análisis.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-chat-input-container">
+                        <div class="ai-quick-actions">
+                            <button class="ai-quick-btn" data-action="analyze">
+                                <i class="fas fa-search"></i> Analizar imagen
+                            </button>
+                            <button class="ai-quick-btn" data-action="report">
+                                <i class="fas fa-file-medical-alt"></i> Generar reporte
+                            </button>
+                            <button class="ai-quick-btn" data-action="findings">
+                                <i class="fas fa-list-ul"></i> Listar hallazgos
+                            </button>
+                            <button class="ai-quick-btn" data-action="compare">
+                                <i class="fas fa-balance-scale"></i> Comparar
+                            </button>
+                        </div>
+                        <div class="ai-chat-input-row">
+                            <input type="text" id="ai-chat-input" class="ai-chat-input"
+                                   placeholder="Pregunte al agente IA sobre la imagen..."
+                                   autocomplete="off">
+                            <button class="ai-send-btn" id="ai-send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Report Section -->
+                <div class="ai-report-section" id="ai-report-section" style="display:none">
+                    <div class="ai-section-header">
+                        <i class="fas fa-file-medical-alt"></i>
+                        <span>Reporte Radiológico IA</span>
+                        <div class="report-actions">
+                            <button class="btn-tiny" id="ai-copy-report">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn-tiny" id="ai-export-report">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ai-report-content" id="ai-report-content">
+                        <!-- Report populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Model Configuration -->
+            <div class="ai-config-overlay" id="ai-config-overlay" style="display:none">
+                <div class="ai-config-panel">
+                    <h3><i class="fas fa-cog"></i> Configuración del Agente IA</h3>
+                    <div class="config-group">
+                        <label>Modo de operación:</label>
+                        <select id="ai-mode-select" class="select-input">
+                            <option value="demo">Demo (simulación local)</option>
+                            <option value="local">Servicio local (FastAPI)</option>
+                            <option value="remote">Servicio remoto (API)</option>
+                            <option value="onnx">ONNX Runtime (navegador)</option>
+                        </select>
+                    </div>
+                    <div class="config-group">
+                        <label>URL del servicio:</label>
+                        <input type="text" id="ai-service-url" class="text-input"
+                               value="http://localhost:8000/api/v1" placeholder="URL del servicio de IA">
+                    </div>
+                    <div class="config-group">
+                        <label>Modelo activo:</label>
+                        <select id="ai-model-select" class="select-input">
+                            <option value="chest_xray">Radiografía de Tórax</option>
+                            <option value="ct_head">TC Cerebral</option>
+                            <option value="bone_fracture">Detección de Fracturas</option>
+                        </select>
+                    </div>
+                    <div class="config-group">
+                        <label>Umbral de confianza:</label>
+                        <input type="range" id="ai-confidence-threshold" min="10" max="95" value="50">
+                        <span id="ai-confidence-value">50%</span>
+                    </div>
+                    <div class="config-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="ai-auto-analyze" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Análisis automático al cargar imagen</span>
+                        </label>
+                    </div>
+                    <div class="config-actions">
+                        <button class="btn-secondary" id="ai-config-cancel">Cancelar</button>
+                        <button class="btn-primary" id="ai-config-save">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== BOTTOM STATUS BAR ==================== -->
+    <footer id="status-bar">
+        <div class="status-left">
+            <span class="status-item" id="status-modality">
+                <i class="fas fa-x-ray"></i> <span>—</span>
+            </span>
+            <span class="status-item" id="status-dimensions">
+                <i class="fas fa-expand"></i> <span>—</span>
+            </span>
+            <span class="status-item" id="status-bits">
+                <i class="fas fa-memory"></i> <span>—</span>
+            </span>
+            <span class="status-item" id="status-transfer">
+                <i class="fas fa-exchange-alt"></i> <span>—</span>
+            </span>
+        </div>
+        <div class="status-center">
+            <span class="status-item" id="status-message">Listo — Arrastre archivos DICOM para comenzar</span>
+        </div>
+        <div class="status-right">
+            <span class="status-item" id="status-position">
+                <i class="fas fa-map-marker-alt"></i> <span>x:— y:—</span>
+            </span>
+            <span class="status-item" id="status-pixel-value">
+                <i class="fas fa-eyedropper"></i> <span>HU:—</span>
+            </span>
+            <span class="status-item" id="status-zoom">
+                <i class="fas fa-search"></i> <span>100%</span>
+            </span>
+            <span class="status-item" id="status-memory">
+                <i class="fas fa-microchip"></i> <span>0 MB</span>
+            </span>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- PACS Connection Modal -->
+    <div class="modal-overlay" id="pacs-modal" style="display:none">
+        <div class="modal pacs-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-database"></i> Conexión PACS / RIS</h2>
+                <button class="modal-close" data-modal="pacs-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="pacs-tabs">
+                    <button class="pacs-tab active" data-pacs-tab="search">
+                        <i class="fas fa-search"></i> Buscar Estudios
+                    </button>
+                    <button class="pacs-tab" data-pacs-tab="worklist">
+                        <i class="fas fa-clipboard-list"></i> Worklist
+                    </button>
+                    <button class="pacs-tab" data-pacs-tab="config">
+                        <i class="fas fa-cog"></i> Configuración
+                    </button>
+                    <button class="pacs-tab" data-pacs-tab="fhir">
+                        <i class="fas fa-fire"></i> FHIR HL7
+                    </button>
+                </div>
+
+                <!-- Search Tab -->
+                <div class="pacs-tab-content active" id="pacs-search-tab">
+                    <div class="pacs-search-form">
+                        <div class="search-row">
+                            <div class="search-field">
+                                <label>Nombre Paciente:</label>
+                                <input type="text" id="pacs-patient-name" class="text-input" placeholder="Apellido^Nombre">
+                            </div>
+                            <div class="search-field">
+                                <label>ID Paciente:</label>
+                                <input type="text" id="pacs-patient-id" class="text-input" placeholder="ID del paciente">
+                            </div>
+                        </div>
+                        <div class="search-row">
+                            <div class="search-field">
+                                <label>Número Acceso:</label>
+                                <input type="text" id="pacs-accession" class="text-input" placeholder="Número de acceso">
+                            </div>
+                            <div class="search-field">
+                                <label>Modalidad:</label>
+                                <select id="pacs-modality" class="select-input">
+                                    <option value="">Todas</option>
+                                    <option value="CR">CR - Radiografía Computarizada</option>
+                                    <option value="CT">CT - Tomografía Computarizada</option>
+                                    <option value="MR">MR - Resonancia Magnética</option>
+                                    <option value="US">US - Ultrasonido</option>
+                                    <option value="DX">DX - Radiografía Digital</option>
+                                    <option value="MG">MG - Mamografía</option>
+                                    <option value="NM">NM - Medicina Nuclear</option>
+                                    <option value="PT">PT - PET</option>
+                                    <option value="XA">XA - Angiografía</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="search-row">
+                            <div class="search-field">
+                                <label>Fecha desde:</label>
+                                <input type="date" id="pacs-date-from" class="text-input">
+                            </div>
+                            <div class="search-field">
+                                <label>Fecha hasta:</label>
+                                <input type="date" id="pacs-date-to" class="text-input">
+                            </div>
+                        </div>
+                        <div class="search-row">
+                            <div class="search-field">
+                                <label>Descripción Estudio:</label>
+                                <input type="text" id="pacs-study-desc" class="text-input" placeholder="Descripción del estudio">
+                            </div>
+                            <div class="search-field">
+                                <label>Médico Referente:</label>
+                                <input type="text" id="pacs-ref-physician" class="text-input" placeholder="Médico que solicita">
+                            </div>
+                        </div>
+                        <div class="search-actions">
+                            <button class="btn-secondary" id="pacs-clear-search">
+                                <i class="fas fa-eraser"></i> Limpiar
+                            </button>
+                            <button class="btn-primary" id="pacs-search-btn">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Results -->
+                    <div class="pacs-results">
+                        <div class="pacs-results-header">
+                            <span>Resultados</span>
+                            <span id="pacs-results-count">0 estudios encontrados</span>
+                        </div>
+                        <div class="pacs-results-table-container">
+                            <table class="pacs-results-table" id="pacs-results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Paciente</th>
+                                        <th>ID</th>
+                                        <th>Fecha</th>
+                                        <th>Modalidad</th>
+                                        <th>Descripción</th>
+                                        <th>Series</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pacs-results-body">
+                                    <tr class="empty-row">
+                                        <td colspan="7">Realice una búsqueda para ver resultados</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Worklist Tab -->
+                <div class="pacs-tab-content" id="pacs-worklist-tab">
+                    <div class="worklist-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Worklist del día</h3>
+                        <button class="btn-secondary" id="pacs-refresh-worklist">
+                            <i class="fas fa-sync-alt"></i> Actualizar
+                        </button>
+                    </div>
+                    <div class="pacs-results-table-container">
+                        <table class="pacs-results-table" id="worklist-table">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Paciente</th>
+                                    <th>ID</th>
+                                    <th>Modalidad</th>
+                                    <th>Procedimiento</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="worklist-body">
+                                <tr class="empty-row">
+                                    <td colspan="7">Configure la conexión PACS para ver el worklist</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Config Tab -->
+                <div class="pacs-tab-content" id="pacs-config-tab">
+                    <div class="pacs-config-form">
+                        <h3>Servidor PACS</h3>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>Nombre del servidor:</label>
+                                <input type="text" id="pacs-server-name" class="text-input" value="PACS Principal">
+                            </div>
+                            <div class="config-field">
+                                <label>Tipo:</label>
+                                <select id="pacs-server-type" class="select-input">
+                                    <option value="dicomweb">DICOMweb</option>
+                                    <option value="dimse">DIMSE (C-FIND/C-MOVE)</option>
+                                    <option value="orthanc">Orthanc REST</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>Host:</label>
+                                <input type="text" id="pacs-host" class="text-input" value="localhost">
+                            </div>
+                            <div class="config-field">
+                                <label>Puerto:</label>
+                                <input type="number" id="pacs-port" class="text-input" value="8042">
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>AE Title (remoto):</label>
+                                <input type="text" id="pacs-ae-title" class="text-input" value="ORTHANC">
+                            </div>
+                            <div class="config-field">
+                                <label>AE Title (local):</label>
+                                <input type="text" id="pacs-local-ae" class="text-input" value="DICOMVIEWERPRO">
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>WADO-RS Root:</label>
+                                <input type="text" id="pacs-wado-root" class="text-input"
+                                       value="http://localhost:8042/wado-rs" placeholder="URL del servicio WADO-RS">
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>QIDO-RS Root:</label>
+                                <input type="text" id="pacs-qido-root" class="text-input"
+                                       value="http://localhost:8042/qido-rs" placeholder="URL del servicio QIDO-RS">
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>Usuario:</label>
+                                <input type="text" id="pacs-username" class="text-input" placeholder="Usuario (opcional)">
+                            </div>
+                            <div class="config-field">
+                                <label>Contraseña:</label>
+                                <input type="password" id="pacs-password" class="text-input" placeholder="Contraseña (opcional)">
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top:20px">Servidor RIS</h3>
+                        <div class="config-row">
+                            <div class="config-field">
+                                <label>URL Endpoint RIS:</label>
+                                <input type="text" id="ris-endpoint" class="text-input"
+                                       value="http://localhost:8080/ris/api" placeholder="URL del RIS">
+                            </div>
+                            <div class="config-field">
+                                <label>Token de Autenticación:</label>
+                                <input type="text" id="ris-token" class="text-input" placeholder="Bearer token">
+                            </div>
+                        </div>
+
+                        <div class="config-actions">
+                            <button class="btn-secondary" id="pacs-test-connection">
+                                <i class="fas fa-plug"></i> Probar Conexión
+                            </button>
+                            <button class="btn-primary" id="pacs-save-config">
+                                <i class="fas fa-save"></i> Guardar Configuración
+                            </button>
+                        </div>
+                        <div class="connection-status" id="pacs-connection-status"></div>
+                    </div>
+                </div>
+
+                <!-- FHIR HL7 Tab -->
+                <div class="pacs-tab-content" id="pacs-fhir-tab">
+                    <div class="fhir-tab-layout">
+
+                        <!-- FHIR Server Configuration -->
+                        <div class="fhir-section">
+                            <h3><i class="fas fa-fire"></i> Servidor FHIR R4</h3>
+                            <div class="config-row">
+                                <div class="config-field" style="flex:2">
+                                    <label>URL del servidor FHIR:</label>
+                                    <input type="text" id="fhir-server-url" class="text-input"
+                                           placeholder="https://hapi.fhir.org/baseR4" value="">
+                                </div>
+                            </div>
+                            <div class="config-row">
+                                <div class="config-field">
+                                    <label>Autenticación:</label>
+                                    <select id="fhir-auth-type" class="select-input">
+                                        <option value="none">Sin autenticación</option>
+                                        <option value="bearer">Bearer Token</option>
+                                        <option value="basic">Basic Auth</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="fhir-token-group" class="config-row" style="display:none">
+                                <div class="config-field">
+                                    <label>Token:</label>
+                                    <input type="text" id="fhir-auth-token" class="text-input" placeholder="Bearer token">
+                                </div>
+                            </div>
+                            <div id="fhir-basic-group" class="config-row" style="display:none">
+                                <div class="config-field">
+                                    <label>Usuario:</label>
+                                    <input type="text" id="fhir-auth-user" class="text-input" placeholder="Usuario">
+                                </div>
+                                <div class="config-field">
+                                    <label>Contraseña:</label>
+                                    <input type="password" id="fhir-auth-pass" class="text-input" placeholder="Contraseña">
+                                </div>
+                            </div>
+                            <div class="config-actions">
+                                <button class="btn-secondary" id="fhir-test-connection">
+                                    <i class="fas fa-plug"></i> Probar Conexión
+                                </button>
+                                <button class="btn-primary" id="fhir-save-config">
+                                    <i class="fas fa-save"></i> Guardar
+                                </button>
+                            </div>
+                            <div class="connection-status" id="fhir-connection-status"></div>
+                            <div id="fhir-capabilities"></div>
+                        </div>
+
+                        <!-- FHIR Patient Search -->
+                        <div class="fhir-section">
+                            <h3><i class="fas fa-user"></i> Buscar Paciente</h3>
+                            <div class="fhir-search-row">
+                                <input type="text" id="fhir-patient-search" class="text-input"
+                                       placeholder="Nombre o ID del paciente...">
+                                <button class="btn-primary" id="fhir-search-btn">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                            <div id="fhir-selected-patient" style="display:none"></div>
+                            <div id="fhir-patient-results" class="fhir-results-area">
+                                <div class="info-placeholder">
+                                    <i class="fas fa-user-circle"></i>
+                                    <p>Busque un paciente por nombre o ID</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FHIR ImagingStudy -->
+                        <div class="fhir-section">
+                            <h3><i class="fas fa-images"></i> Estudios de Imagen</h3>
+                            <button class="btn-small" id="fhir-load-studies">
+                                <i class="fas fa-sync"></i> Cargar Estudios del Paciente
+                            </button>
+                            <div id="fhir-studies-list" class="fhir-results-area">
+                                <div class="info-placeholder">
+                                    <i class="fas fa-images"></i>
+                                    <p>Seleccione un paciente para ver sus estudios</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FHIR DiagnosticReport -->
+                        <div class="fhir-section">
+                            <h3><i class="fas fa-file-medical-alt"></i> Reportes Diagnósticos</h3>
+                            <button class="btn-primary" id="fhir-create-report">
+                                <i class="fas fa-plus-circle"></i> Crear Reporte desde Análisis IA
+                            </button>
+                            <div id="fhir-reports-list" class="fhir-results-area">
+                                <div class="info-placeholder">
+                                    <i class="fas fa-file-medical-alt"></i>
+                                    <p>Sin reportes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DICOM Metadata Modal -->
+    <div class="modal-overlay" id="metadata-modal" style="display:none">
+        <div class="modal metadata-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-tags"></i> Metadatos DICOM</h2>
+                <div class="metadata-actions">
+                    <input type="text" id="metadata-search" class="text-input" placeholder="Buscar etiqueta...">
+                    <button class="btn-secondary" id="metadata-export-btn">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                </div>
+                <button class="modal-close" data-modal="metadata-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="metadata-table-container">
+                    <table class="metadata-table" id="metadata-table">
+                        <thead>
+                            <tr>
+                                <th>Tag</th>
+                                <th>Nombre</th>
+                                <th>VR</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metadata-body">
+                            <tr>
+                                <td colspan="4" class="text-center">Cargue una imagen DICOM para ver metadatos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal" style="display:none">
+        <div class="modal settings-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Configuración</h2>
+                <button class="modal-close" data-modal="settings-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-sections">
+                    <div class="settings-section">
+                        <h3>Visualización</h3>
+                        <div class="settings-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="setting-interpolation" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Interpolación de imagen</span>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="setting-overlay" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Mostrar overlay de información</span>
+                            </label>
+                        </div>
+                        <div class="settings-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="setting-orientation">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Mostrar marcadores de orientación</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Rendimiento</h3>
+                        <div class="settings-group">
+                            <label>Workers de decodificación:</label>
+                            <input type="number" id="setting-workers" class="text-input small" value="4" min="1" max="16">
+                        </div>
+                        <div class="settings-group">
+                            <label>Velocidad Cine (FPS):</label>
+                            <input type="number" id="setting-cine-fps" class="text-input small" value="15" min="1" max="60">
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Exportación</h3>
+                        <div class="settings-group">
+                            <label>Formato predeterminado:</label>
+                            <select id="setting-export-format" class="select-input">
+                                <option value="png">PNG</option>
+                                <option value="jpeg">JPEG</option>
+                                <option value="bmp">BMP</option>
+                            </select>
+                        </div>
+                        <div class="settings-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="setting-export-annotations" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Incluir anotaciones en exportación</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Modo Curso</h3>
+                        <div class="settings-group">
+                            <p class="text-muted">
+                                La IA y la segmentación están ocultas para clases. Para reactivarlas,
+                                cambie <strong>ai.enabled</strong> y <strong>segmentation.enabled</strong>
+                                a <strong>true</strong> en config/settings.json y recargue la aplicación.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" data-modal="settings-modal">Cancelar</button>
+                    <button class="btn-primary" id="btn-save-settings">Guardar Configuración</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal" style="display:none">
+        <div class="modal export-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-download"></i> Exportar Imagen</h2>
+                <button class="modal-close" data-modal="export-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <div class="export-preview">
+                        <canvas id="export-preview-canvas"></canvas>
+                    </div>
+                    <div class="export-settings">
+                        <div class="config-group">
+                            <label>Formato:</label>
+                            <select id="export-format" class="select-input">
+                                <option value="png">PNG (sin pérdida)</option>
+                                <option value="jpeg">JPEG (comprimido)</option>
+                                <option value="bmp">BMP</option>
+                            </select>
+                        </div>
+                        <div class="config-group" id="export-quality-group">
+                            <label>Calidad JPEG:</label>
+                            <input type="range" id="export-quality" min="50" max="100" value="95">
+                            <span id="export-quality-value">95%</span>
+                        </div>
+                        <div class="config-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="export-include-annotations" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Incluir anotaciones</span>
+                            </label>
+                        </div>
+                        <div class="config-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="export-include-overlay" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Incluir overlay de información</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" data-modal="export-modal">Cancelar</button>
+                    <button class="btn-primary" id="btn-do-export">
+                        <i class="fas fa-download"></i> Descargar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3D VOLUME MODAL ==================== -->
+    <div class="modal-overlay volume3d-modal" id="volume3d-modal" style="display:none">
+        <div class="volume3d-container">
+            <!-- Header -->
+            <div class="volume3d-header">
+                <div class="volume3d-title">
+                    <i class="fas fa-cube"></i>
+                    <span>Visualización 3D del Volumen</span>
+                    <span class="volume3d-info" id="volume3d-slice-info">—</span>
+                </div>
+                <div class="volume3d-header-actions">
+                    <button class="toolbar-btn" id="volume3d-screenshot" data-tooltip="Captura de pantalla">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="toolbar-btn" id="volume3d-reset-cam" data-tooltip="Resetear cámara">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="toolbar-btn" id="volume3d-close" data-tooltip="Cerrar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <div class="volume3d-body">
+                <!-- 3D Canvas -->
+                <div class="volume3d-viewport">
+                    <canvas id="volume3d-canvas"></canvas>
+
+                    <!-- Loading overlay -->
+                    <div class="volume3d-loading" id="volume3d-loading" style="display:none">
+                        <div class="volume3d-loading-inner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span id="volume3d-progress-text">Cargando volumen...</span>
+                            <div class="volume3d-progress">
+                                <div class="volume3d-progress-bar" id="volume3d-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls sidebar -->
+                <div class="volume3d-controls">
+                    <!-- Render Mode -->
+                    <div class="v3d-section">
+                        <div class="v3d-section-title"><i class="fas fa-eye"></i> Modo de Renderizado</div>
+                        <div class="v3d-mode-btns">
+                            <button class="v3d-mode-btn active" data-render-mode="mip" title="Proyección de Máxima Intensidad">
+                                <i class="fas fa-sun"></i>
+                                <span>MIP</span>
+                            </button>
+                            <button class="v3d-mode-btn" data-render-mode="vr" title="Volume Rendering">
+                                <i class="fas fa-cloud"></i>
+                                <span>Volumen</span>
+                            </button>
+                            <button class="v3d-mode-btn" data-render-mode="iso" title="Isosuperficie">
+                                <i class="fas fa-mountain"></i>
+                                <span>Superficie</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Function Preset -->
+                    <div class="v3d-section">
+                        <div class="v3d-section-title"><i class="fas fa-palette"></i> Función de Transferencia</div>
+                        <select id="volume3d-preset" class="v3d-select">
+                            <option value="default">Por defecto</option>
+                            <option value="ct-bone">CT Hueso</option>
+                            <option value="ct-soft">CT Tejido Blando</option>
+                            <option value="ct-lung">CT Pulmón</option>
+                            <option value="ct-angio">CT Angiografía</option>
+                            <option value="ct-muscle">CT Músculo/Grasa</option>
+                            <option value="mri-brain">MRI Cerebro</option>
+                        </select>
+                    </div>
+
+                    <!-- Quality -->
+                    <div class="v3d-section">
+                        <div class="v3d-section-title"><i class="fas fa-tachometer-alt"></i> Calidad: <span id="volume3d-quality-val">Alto</span></div>
+                        <input type="range" id="volume3d-quality" class="v3d-slider" min="0.3" max="2.0" step="0.1" value="1.0">
+                    </div>
+
+                    <!-- Brightness -->
+                    <div class="v3d-section">
+                        <div class="v3d-section-title"><i class="fas fa-adjust"></i> Brillo: <span id="volume3d-brightness-val">100%</span></div>
+                        <input type="range" id="volume3d-brightness" class="v3d-slider" min="0.2" max="3.0" step="0.1" value="1.0">
+                    </div>
+
+                    <!-- Iso Value (only for surface mode) -->
+                    <div class="v3d-section" id="volume3d-iso-controls" style="display:none">
+                        <div class="v3d-section-title"><i class="fas fa-mountain"></i> Umbral Iso: <span id="volume3d-isovalue-val">0.40</span></div>
+                        <input type="range" id="volume3d-isovalue" class="v3d-slider" min="0.05" max="0.95" step="0.01" value="0.40">
+                    </div>
+
+                    <!-- Clipping Plane -->
+                    <div class="v3d-section">
+                        <div class="v3d-section-title"><i class="fas fa-cut"></i> Plano de Corte</div>
+                        <select id="volume3d-clip-axis" class="v3d-select">
+                            <option value="none">Sin corte</option>
+                            <option value="x">Eje X (Sagital)</option>
+                            <option value="y">Eje Y (Coronal)</option>
+                            <option value="z">Eje Z (Axial)</option>
+                        </select>
+                        <div class="v3d-clip-slider-row">
+                            <input type="range" id="volume3d-clip-value" class="v3d-slider" min="0.0" max="1.0" step="0.01" value="1.0">
+                            <span id="volume3d-clip-val">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation info -->
+                    <div class="v3d-section v3d-help">
+                        <div class="v3d-section-title"><i class="fas fa-info-circle"></i> Navegación</div>
+                        <div class="v3d-help-items">
+                            <span><i class="fas fa-mouse"></i> Arrastrar: Rotar</span>
+                            <span><i class="fas fa-mouse"></i> Rueda: Zoom</span>
+                            <span><i class="fas fa-mouse"></i> Clic Der: Desplazar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="file-input" accept=".dcm,.dicom,.dic,application/dicom,*/*" multiple style="display:none">
+    <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none">
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <!-- Three.js for 3D Volume Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Cornerstone.js Ecosystem -->
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dicom-parser@1.8.21/dist/dicomParser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cornerstone-core@2.6.1/dist/cornerstone.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cornerstone-math@0.1.10/dist/cornerstoneMath.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cornerstone-tools@6.0.10/dist/cornerstoneTools.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cornerstone-wado-image-loader@4.13.2/dist/cornerstoneWADOImageLoader.bundle.min.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/dicomViewer.js"></script>
+    <script src="js/toolManager.js"></script>
+    <script src="js/panelManager.js"></script>
+    <script src="js/pacsConnector.js"></script>
+    <script src="js/aiAgent.js"></script>
+    <script src="js/fhirClient.js"></script>
+    <script src="js/segmentationManager.js"></script>
+    <script src="js/volumeRenderer.js"></script>
+    <script src="js/studyManager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

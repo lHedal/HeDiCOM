@@ -1,0 +1,105 @@
+{
+    "app": {
+        "name": "HeDiCOM",
+        "version": "1.0.0",
+        "language": "es",
+        "theme": "dark"
+    },
+    "viewer": {
+        "defaultWindowWidth": 400,
+        "defaultWindowCenter": 40,
+        "interpolation": true,
+        "defaultLayout": "1x1",
+        "maxViewports": 9,
+        "showOverlay": true,
+        "showCrosshairs": false,
+        "cineFrameRate": 15,
+        "defaultTool": "Wwwc"
+    },
+    "presets": {
+        "CT-Abdomen": { "ww": 400, "wc": 40 },
+        "CT-Pulmon": { "ww": 1500, "wc": -600 },
+        "CT-Hueso": { "ww": 2500, "wc": 500 },
+        "CT-Cerebro": { "ww": 80, "wc": 40 },
+        "CT-Mediastino": { "ww": 350, "wc": 50 },
+        "CT-Higado": { "ww": 150, "wc": 30 },
+        "CT-Tejido-Blando": { "ww": 375, "wc": 40 },
+        "RX-Torax": { "ww": 2000, "wc": -500 },
+        "RX-Hueso": { "ww": 2500, "wc": 500 },
+        "MR-T1": { "ww": 500, "wc": 250 },
+        "MR-T2": { "ww": 600, "wc": 300 },
+        "MR-FLAIR": { "ww": 1400, "wc": 700 }
+    },
+    "pacs": {
+        "enabled": false,
+        "servers": [
+            {
+                "name": "PACS Principal",
+                "aeTitle": "DICOMPRO",
+                "host": "localhost",
+                "port": 8042,
+                "type": "dicomweb",
+                "wadoRoot": "http://localhost:8042/wado-rs",
+                "qidoRoot": "http://localhost:8042/qido-rs",
+                "stowRoot": "http://localhost:8042/stow-rs",
+                "username": "",
+                "password": ""
+            }
+        ],
+        "localAeTitle": "DICOMVIEWERPRO",
+        "localPort": 11112
+    },
+    "ris": {
+        "enabled": false,
+        "endpoint": "http://localhost:8080/ris/api",
+        "authToken": ""
+    },
+    "ai": {
+        "enabled": false,
+        "mode": "demo",
+        "serviceUrl": "http://localhost:8000/api/v1",
+        "models": {
+            "chest_xray": {
+                "name": "Análisis de Radiografía de Tórax",
+                "endpoint": "/analyze/chest-xray",
+                "version": "1.0.0",
+                "inputSize": [224, 224],
+                "modalities": ["CR", "DX"],
+                "bodyParts": ["CHEST"]
+            },
+            "ct_head": {
+                "name": "Análisis de TC Cerebral",
+                "endpoint": "/analyze/ct-head",
+                "version": "1.0.0",
+                "inputSize": [512, 512],
+                "modalities": ["CT"],
+                "bodyParts": ["HEAD", "BRAIN"]
+            },
+            "bone_fracture": {
+                "name": "Detección de Fracturas",
+                "endpoint": "/analyze/bone-fracture",
+                "version": "1.0.0",
+                "inputSize": [224, 224],
+                "modalities": ["CR", "DX"],
+                "bodyParts": ["EXTREMITY", "HAND", "FOOT", "KNEE", "HIP"]
+            }
+        },
+        "confidenceThreshold": 0.5,
+        "autoAnalyze": true,
+        "showHeatmap": true,
+        "heatmapOpacity": 0.4
+    },
+    "segmentation": {
+        "enabled": false
+    },
+    "export": {
+        "defaultFormat": "png",
+        "includeAnnotations": true,
+        "jpegQuality": 0.95
+    },
+    "storage": {
+        "uploadDir": "uploads/",
+        "maxFileSize": "500MB",
+        "allowedExtensions": [".dcm", ".dicom", ".dic", ""]
+    }
+}

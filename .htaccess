@@ -1,0 +1,30 @@
+# HeDiCOM — Apache Configuration
+# Place in root or configure in httpd.conf
+
+# Serve DICOM files with correct MIME type
+AddType application/dicom .dcm .dicom .dic .ima
+
+# Enable CORS for local development
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>
+
+# Increase upload limits
+<IfModule mod_php.c>
+    php_value upload_max_filesize 500M
+    php_value post_max_size 500M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    php_value memory_limit 512M
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Rewrite for clean API URLs (optional)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api/ai/(.*)$ api/ai-proxy.php/$1 [QSA,L]
+</IfModule>
